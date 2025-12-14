@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clothes Marrocos - متجر كامل</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<style>
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; margin:0; padding:0;}
+header { background: #007bff; color: white; padding:20px;}
+header h1 { font-size:2rem;}
+nav a { color:white; margin:0 10px; text-decoration:none;}
+nav a:hover { color: #ffc107; }
+.product-card { background:white; padding:15px; border-radius:10px; margin:10px; text-align:center; box-shadow:0 2px 5px rgba(0,0,0,0.1);}
+.product-card img { width:100%; height:150px; object-fit:cover; border-radius:5px;}
+.hero { text-align:center; padding:50px; background:#e3f2fd; margin:10px; border-radius:10px;}
+.notification { position:fixed; top:20px; right:20px; background:#28a745; color:white; padding:10px 15px; border-radius:5px; display:none; z-index:1000;}
+#admin-panel { display:none; margin:10px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Clothes Marrocos</h1>
+  <nav>
+    <a href="#home">الرئيسية</a>
+    <a href="#clothes">الملابس</a>
+    <a href="#perfumes">العطور</a>
+    <a href="#shoes">الأحذية</a>
+    <a href="#contact">اتصل بنا</a>
+  </nav>
+</header>
+
+<div class="notification" id="notification">تمت العملية!</div>
+
+<section id="home" class="hero">
+  <h2>اكتشف الفخامة في كل قطعة</h2>
+  <p>ملابس، عطور، وأحذية فاخرة.</p>
+</section>
+
+<section id="clothes" class="container">
+  <h3>الملابس</h3>
+  <div class="row" id="clothes-list"></div>
+</section>
+
+<section id="perfumes" class="container">
+  <h3>العطور</h3>
+  <div class="row" id="perfume-list"></div>
+</section>
+
+<section id="shoes" class="container">
+  <h3>الأحذية</h3>
+  <div class="row" id="shoes-list"></div>
+</section>
+
+<section id="contact" class="container">
+  <h3>اتصل بنا</h3>
+  <p>البريد: <a href="mailto:mohamedset46@gmail.com">mohamedset46@gmail.com</a></p>
+</section>
+
+<section id="admin-panel">
+  <h3>لوحة الأدمن</h3>
+  <button onclick="addProductAdmin()">إضافة منتج</button>
+  <div id="admin-products"></div>
+</section>
+
+<script>
+// بيانات المنتجات (محلية)
+let products = [
+  {name:'فستان أنيق', price:70, category:'clothes', image:'https://via.placeholder.com/300x200?text=Dress'},
+  {name:'قميص رجالي', price:50, category:'clothes', image:'https://via.placeholder.com/300x200?text=Shirt'},
+  {name:'جاكيت شتوي', price:90, category:'clothes', image:'https://via.placeholder.com/300x200?text=Jacket'},
+  {name:'عطر رجالي', price:100, category:'perfumes', image:'https://via.placeholder.com/300x200?text=Perfume1'},
+  {name:'عطر نسائي', price:80, category:'perfumes', image:'https://via.placeholder.com/300x200?text=Perfume2'},
+  {name:'حذاء رياضي', price:60, category:'shoes', image:'https://via.placeholder.com/300x200?text=Shoes1'},
+  {name:'حذاء رسمي', price:75, category:'shoes', image:'https://via.placeholder.com/300x200?text=Shoes2'},
+  {name:'صندل صيفي', price:40, category:'shoes', image:'https://via.placeholder.com/300x200?text=Shoes3'}
+];
+
+// عرض المنتجات
+function renderProducts() {
+  ['clothes','perfumes','shoes'].forEach(cat=>{
+    const list = document.getElementById(cat+'-list');
+    list.innerHTML='';
+    products.filter(p=>p.category===cat).forEach(p=>{
+      const div = document.createElement('div');
+      div.className='col-md-3';
+      div.innerHTML=`<div class="product-card">
+        <img src="${p.image}">
+        <h5>${p.name}</h5>
+        <p>${p.price}$</p>
+        <button onclick="addToCart('${p.name}')">أضف إلى السلة</button>
+      </div>`;
+      list.appendChild(div);
+    });
+  });
+}
+
+// سلة مشتريات محلية
+let cart = [];
+function addToCart(name){
+  cart.push(name);
+  showNotification(name + ' تم إضافته للسلة');
+}
+
+// إشعار
+function showNotification(msg){
+  const n = document.getElementById('notification');
+  n.innerText = msg;
+  n.style.display='block';
+  setTimeout(()=>{n.style.display='none';},2000);
+}
+
+// تسجيل دخول الأدمن
+let adminLogged=false;
+document.addEventListener('keydown', e=>{
+  if(e.ctrlKey && e.key==='a'){
+    const pass = prompt('أدخل كلمة المرور للأدمن:');
+    if(pass==='lwalida90'){ adminLogged=true; document.getElementById('admin-panel').style.display='block'; renderAdmin(); }
+    else alert('خطأ');
+  }
+});
+
+// إضافة منتج من الأدمن
+function addProductAdmin(){
+  const name = prompt('اسم المنتج:');
+  const price = parseInt(prompt('السعر:'));
+  const category = prompt('الفئة (clothes/perfumes/shoes):');
+  const image = prompt('رابط الصورة:');
+  products.push({name,price,category,image});
+  renderProducts(); renderAdmin();
+}
+
+// عرض منتجات الأدمن
+function renderAdmin(){
+  const adminDiv = document.getElementById('admin-products');
+  adminDiv.innerHTML='';
+  products.forEach((p,i)=>{
+    const div = document.createElement('div');
+    div.innerHTML=${p.name} - ${p.price}$ - <button onclick="deleteProductAdmin(${i})">حذف</button>;
+    adminDiv.appendChild(div);
+  });
+}
+
+// حذف منتج
+function deleteProductAdmin(idx){
+  products.splice(idx,1);
+  renderProducts(); renderAdmin();
+}
+
+renderProducts();
+</script>
+
+</body>
+</html>
